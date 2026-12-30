@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>the american chronicle</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   1) RENKLER VE YAZI TİPLERİ
+   ========================================================= */
+:root{--bg:#0b0b0d;--panel:#141418;--line:#2b2c33;--text:#e9e6de;--muted:#9b9aa2;--red:#a3343c;--navy:#1d2a4d;--silver:#b9bec8;
+--serif:"Cormorant Garamond",Georgia,serif;--sans:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse at 50% 0,#1a1d2b 0,var(--bg) 60%) fixed var(--bg);color:var(--text);font:15px/1.6 var(--sans);min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(#ffffff0d 1px,transparent 1px);background-size:4px 4px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--silver);outline-offset:3px}
+
+/* ===== ÜST MENÜ ===== */
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 110px;border-bottom:1px solid var(--line);position:relative;z-index:2}
+.logo{font:600 20px var(--serif);letter-spacing:.14em}
+nav{display:flex;gap:30px;align-items:center}
+nav button{color:var(--muted);font-size:13px}
+nav button:hover:not(:disabled),nav button.on{color:var(--text)}
+nav button:disabled{cursor:not-allowed;opacity:.55}
+.lang{display:flex;border:1px solid var(--line);border-radius:3px}
+.lang button{padding:5px 13px;font-size:12px;color:var(--muted)}
+.lang button.on{background:var(--navy);color:#fff}
+
+/* ===== YANLARDAKİ BAYRAK FLAMALARI ===== */
+.flag{position:fixed;top:0;bottom:0;width:70px;opacity:.38;pointer-events:none;
+ background:repeating-linear-gradient(90deg,var(--red) 0 10px,#cfcac0 10px 20px);
+ -webkit-mask:linear-gradient(#000 40%,transparent 95%);mask:linear-gradient(#000 40%,transparent 95%)}
+.flag::before{content:"★ ★ ★\A ★ ★\A ★ ★ ★\A ★ ★\A ★ ★ ★";white-space:pre;position:absolute;top:0;left:0;right:0;height:190px;background:var(--navy);color:#e8e8ee;text-align:center;font-size:13px;line-height:34px;padding-top:10px}
+.flag::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(100deg,#0006 0,#fff1 18px,#0006 38px);animation:wave 14s ease-in-out infinite alternate}
+@keyframes wave{to{background-position:60px 0}}
+.flag.l{left:0}.flag.r{right:0}
+
+/* ===== ANA SAYFA ===== */
+main{position:relative;animation:fade .6s ease}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.hero{text-align:center;padding:36px 100px 18px}
+h1{font:600 clamp(36px,4.6vw,62px)/1.1 var(--serif);letter-spacing:.06em}
+.stars{color:var(--silver);letter-spacing:12px;font-size:11px;margin:8px}
+.hero p{color:var(--muted)}
+
+/* ===== ZAMAN ÇİZELGESİ ===== */
+#tl{margin:0 90px;height:430px;overflow:hidden;position:relative;border-block:1px solid var(--line);cursor:grab;user-select:none;touch-action:pan-y;background:#0e0e12cc}
+#tl.drag{cursor:grabbing}
+#track{position:absolute;top:0;bottom:0;left:0;will-change:transform;background-image:repeating-linear-gradient(90deg,#ffffff0a 0 1px,transparent 1px 120px)}
+.axis{position:absolute;top:215px;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--red),var(--silver),var(--navy))}
+.tick{position:absolute;top:211px;width:1px;height:10px;background:var(--silver)}
+.tick span{position:absolute;top:16px;transform:translateX(-50%);font:600 17px var(--serif);color:var(--silver);background:#0e0e12;padding:0 4px}
+.tick.minor{top:213px;height:6px;opacity:.5}
+.era{position:absolute;top:394px;height:26px;border-left:1px solid var(--line);padding-left:12px;font-size:12px;color:var(--muted);white-space:nowrap}
+.ev{position:absolute;width:190px;transform:translateX(-12px);text-align:left;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--red);background:var(--panel);transition:transform .3s,box-shadow .3s,border-color .3s;z-index:3}
+.ev b{display:block;font:600 18px/1.2 var(--serif)}
+.ev small{color:var(--muted);font-size:11px}
+.ev:not(.locked):hover{transform:translate(-12px,-5px);box-shadow:0 10px 30px #a3343c55;border-color:var(--red)}
+.ev.locked{cursor:not-allowed;border-left-color:#55565e;filter:grayscale(1);opacity:.6}
+.stem{position:absolute;width:1px;background:#8a8e9955}
+.dot{position:absolute;top:210px;width:12px;height:12px;border-radius:50%;margin-left:-6px;background:var(--red);box-shadow:0 0 0 4px #a3343c33,0 0 16px var(--red)}
+.dot.locked{background:#55565e;box-shadow:none}
+.span{position:absolute;top:213px;height:6px;background:#a3343c99}
+.veil{position:absolute;top:0;bottom:0;right:0;background:#000000a6;backdrop-filter:grayscale(1);border-left:1px dashed var(--silver);z-index:4;cursor:not-allowed}
+.veil div{position:absolute;top:55px;left:22px;font-size:11px;letter-spacing:.2em;color:var(--silver);white-space:nowrap}
+.veil i{position:absolute;top:262px;font-style:normal;transform:translateX(-50%);opacity:.7}
+.controls{display:flex;gap:14px;align-items:center;margin:14px 90px}
+.controls>button{border:1px solid var(--line);width:36px;height:36px;flex:none}
+#mini{flex:1;height:24px;position:relative;background:#17171c;border:1px solid var(--line)}
+#mini .open{position:absolute;inset:0 auto 0 0;background:#1d2a4d77}
+#mini .shut{position:absolute;inset:0 0 0 auto;background:repeating-linear-gradient(45deg,#222 0 5px,#161616 5px 10px);font-size:10px;text-align:center;color:var(--muted);line-height:22px;cursor:not-allowed;overflow:hidden;white-space:nowrap}
+#window{position:absolute;top:-3px;bottom:-3px;border:1px solid var(--silver);pointer-events:none}
+.hint{text-align:center;color:var(--muted);font-size:12px}
+#tip{position:fixed;z-index:20;max-width:260px;padding:9px 12px;background:#000;border:1px solid var(--silver);font-size:12px;pointer-events:none;display:none}
+
+/* ===== OLAY SAYFASI ===== */
+.page{max-width:780px;margin:0 auto;padding:34px 24px 100px;transition:margin .6s}
+.back{color:var(--silver);font-size:13px;margin-bottom:26px}
+.meta{color:var(--muted);margin:8px 0 22px}
+.art{border:1px solid var(--line);background:var(--panel)}
+figcaption{font-size:12px;color:var(--muted);padding:8px 12px}
+svg{display:block;width:100%;height:auto}
+.page h2{font:600 28px var(--serif);margin:38px 0 10px;padding-top:20px;border-top:1px solid var(--line)}
+.page p{font-size:16.5px;line-height:1.85;color:#d5d2ca;margin-bottom:14px}
+.ac{color:#e79a9f;border-bottom:1px dotted #e79a9f;font-size:inherit}
+.ac.on,.ac:hover{background:#a3343c33}
+.sources a{color:var(--silver);display:block;font-size:13px}
+
+/* ===== YAN PANEL (tıklayınca açılan harita / slayt) ===== */
+aside{position:fixed;z-index:10;top:0;right:0;width:42vw;height:100%;overflow-y:auto;padding:26px;background:var(--panel);border-left:1px solid var(--line);transform:translateX(100%);visibility:hidden;transition:.6s}
+body.open aside{transform:none;visibility:visible}
+body.open .page{max-width:none;margin:0 calc(42vw + 20px) 0 20px}
+aside h3{font:600 26px var(--serif);margin-bottom:16px}
+#close{float:right;font-size:26px}
+#pbody{animation:fade .7s ease}
+.slide{border:1px solid var(--line);padding:30px;min-height:220px;animation:fade .5s}
+.slide strong{display:block;font:600 34px var(--serif);color:#e79a9f}
+.sbtns{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.sbtns button{border:1px solid var(--line);padding:7px 18px}
+.route{fill:none;stroke-width:4;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 3s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+.info{max-width:700px;margin:0 auto;padding:60px 24px}
+.info h1{font-size:44px;margin-bottom:20px}
+footer{display:flex;justify-content:space-between;padding:22px 110px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+
+/* ===== TELEFON UYARISI (mobil sürüm yapılınca bu bölümü sil) ===== */
+#warn{display:none}
+@media (max-width:899px), (hover:none) and (pointer:coarse){
+ body>*{display:none!important}
+ body>#warn{display:block!important;text-align:center;padding:35vh 30px}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="warn"><h2>This site is available on desktop computers only.</h2><p>Bu siteye sadece bilgisayardan erişilebilir.</p></div>
+<div class="flag l" aria-hidden="true"></div><div class="flag r" aria-hidden="true"></div>
+<header>
+ <div class="logo">★ THE AMERICAN CHRONICLE</div>
+ <nav><button id="n-home"></button><button id="n-about"></button><button id="n-archive" disabled></button><div class="lang"></div></nav>
+</header>
+<main id="app"></main>
+<footer><span id="foot"></span><div class="lang"></div></footer>
+<aside aria-live="polite"><button id="close">×</button><h3 id="ptitle"></h3><div id="pbody"></div></aside>
+<div id="tip" role="tooltip"></div>
+
+<script>
+/* =========================================================
+   2) ARAYÜZ METİNLERİ
+   Yeni dil eklemek için: buraya yeni bir blok ekle (örn. es:{...})
+   ve olaylardaki {en:..., tr:...} yazılarına da o dili ekle.
+   ========================================================= */
+const UI = {
+ en:{name:"English",home:"Timeline",about:"About the Project",archive:"Historical Archive 🔒",soonTip:"Coming soon.",
+  sub:"Explore the major events that shaped American history.",hint:"Drag the timeline, use the arrows, and select a red-marked entry.",
+  locked:"This part of the historical archive is still under development.",dev:"UNDER DEVELOPMENT · COMING SOON",soon:"Coming soon",open:"Open entry",
+  back:"← Back to timeline",sources:"Sources and further reading",left:"Earlier",right:"Later",close:"Close",prev:"← Back",next:"Next →",foot:"© 2026 The American Chronicle",
+  aboutText:"The American Chronicle is an educational archive of American history. This is its first development phase, with two entries open: Paul Revere's Ride and the Trail of Tears. More entries are planned.",
+  eras:["Early Contact","Colonial America","Revolution","Early Republic and Expansion","Civil War and Reconstruction","Modern America"]},
+ tr:{name:"Türkçe",home:"Zaman Çizelgesi",about:"Proje Hakkında",archive:"Tarih Arşivi 🔒",soonTip:"Yakında.",
+  sub:"Amerikan tarihini şekillendiren önemli olayları keşfedin.",hint:"Çizelgeyi sürükleyin veya okları kullanın; kırmızı işaretli bir kaydı seçin.",
+  locked:"Tarih arşivinin bu bölümü henüz geliştirme aşamasında.",dev:"GELİŞTİRİLİYOR · YAKINDA",soon:"Yakında",open:"Kaydı aç",
+  back:"← Zaman çizelgesine dön",sources:"Kaynaklar ve ileri okuma",left:"Daha eski",right:"Daha yeni",close:"Kapat",prev:"← Geri",next:"İleri →",foot:"© 2026 The American Chronicle",
+  aboutText:"The American Chronicle, Amerikan tarihine dair eğitici bir arşivdir. Bu ilk geliştirme aşamasında iki kayıt açık: Paul Revere'in Gece Yolculuğu ve Gözyaşı Yolu. Yeni kayıtlar planlanıyor.",
+  eras:["İlk Temaslar","Koloni Dönemi","Devrim","Erken Cumhuriyet ve Genişleme","İç Savaş ve Yeniden Yapılanma","Modern Amerika"]}
+};
+const ERA_YEARS=[1450,1607,1763,1789,1861,1877];
+
+/* =========================================================
+   3) ÇİZİMLER (özgün, modern illüstrasyonlar)
+   Kendi görselini koymak için olaydaki art: kısmını
+   '<img src="images/dosya.jpg" alt="açıklama" style="width:100%">' yap.
+   ========================================================= */
+const ART_REVERE=`<svg viewBox="0 0 760 340" aria-hidden="true"><rect width="760" height="340" fill="#121a30"/><circle cx="610" cy="75" r="34" fill="#d9d6c8"/>
+<path d="M0 255Q200 215 400 252T760 238V340H0Z" fill="#0a0c14"/><path d="M130 250V130h10v-35h8V70l12-50 12 50v25h8v35h10v120Z" fill="#05060a"/>
+<g fill="#ffc76b"><circle cx="153" cy="112" r="5"/><circle cx="168" cy="112" r="5"/></g>
+<g fill="#05060a" stroke="#05060a" stroke-width="9" stroke-linecap="round"><ellipse cx="465" cy="240" rx="55" ry="24"/><path d="M505 232l30-38 26 8M430 250l-35 28-5 30M450 258l-8 25 22 22M495 255l35 15 28-12M505 240l30 35-8 28M415 232q-35-5-50 25" fill="none"/><path d="M462 218l10-45 17 4-5 42M477 187l45 17" /><circle cx="483" cy="160" r="12"/><path d="M462 152h42l-21-14Z"/></g></svg>`;
+const ART_TRAIL=`<svg viewBox="0 0 760 340" aria-hidden="true"><rect width="760" height="340" fill="#2a2d36"/><circle cx="560" cy="130" r="40" fill="#b9bec855"/>
+<path d="M0 210L150 145 280 205 440 135 620 210 760 165V340H0Z" fill="#1b1d24"/><path d="M0 250Q200 225 380 248T760 235V340H0Z" fill="#8f929a"/>
+<path d="M300 340Q430 290 390 268T520 243" stroke="#4b4d55" stroke-width="26" fill="none"/>
+<g stroke="#101116" stroke-width="5" fill="none"><path d="M80 275V150M80 195l-30-30M80 180l34-38M80 220l25-18M690 270V175M690 215l-25-28M690 200l24-24"/></g></svg>`;
+const MAP=()=>`<svg viewBox="0 0 700 330" aria-hidden="true"><rect width="700" height="330" fill="#101014"/>
+<path class="route" pathLength="1" stroke="#c4535b" d="M612 193L511 140L475 98L425 68L375 72L185 77L122 151"/>
+<path class="route" pathLength="1" stroke="#7da6c4" d="M585 207L501 234L447 215L420 85L391 90L348 201L295 282L236 225L130 187L88 162"/>
+<g fill="#eee" font-size="14"><text x="590" y="178">Charleston, TN</text><text x="522" y="136">Nashville</text><text x="358" y="206">Memphis</text><text x="205" y="248">Little Rock</text><text x="150" y="62">Springfield</text><text x="20" y="138">${lang==="tr"?"Bugünkü Oklahoma":"Present-day Oklahoma"}</text></g></svg>
+<p><span style="color:#c4535b">■</span> ${lang==="tr"?"Kuzey kara yolu":"Northern land route"}<br><span style="color:#7da6c4">■</span> ${lang==="tr"?"Su yolu":"Water route"}</p>
+<p style="color:var(--muted);font-size:13px">${lang==="tr"?"Şematik çizim: güzergâhlar yaklaşıktır ve tüm rotaları içermez.":"Schematic: paths are approximate and not all routes are shown."}</p>`;
+
+/* =========================================================
+   4) OLAYLAR
+   Yeni olay eklemek için bu listeye yeni bir {...} ekle.
+   open:true = tıklanabilir.  row = kartın yüksekliği (px).
+   Metinde [[panelAdı|yazı]] = tıklayınca yan panel açan yazı.
+   ========================================================= */
+const EVENTS = [
+{id:"revere",open:true,year:1775.3,row:125,art:ART_REVERE,
+ title:{en:"Paul Revere's Ride",tr:"Paul Revere'in Gece Yolculuğu"},
+ date:{en:"April 18–19, 1775",tr:"18–19 Nisan 1775"},
+ place:{en:"Boston to Lexington, Massachusetts",tr:"Boston'dan Lexington'a, Massachusetts"},
+ sections:{
+ en:[["Overview","On the night of April 18, 1775, Paul Revere rode to warn that British regulars were moving out of Boston. He was not alone: William Dawes took another route, and other riders and signals spread the alarm across the countryside."],
+  ["Background and Causes","Tension between Britain and its colonies had grown through disputes over taxation and self-government. After the Boston Tea Party of 1773, Parliament passed harsh measures in 1774. In April 1775, General Thomas Gage prepared an expedition to seize military supplies stored at Concord."],
+  ["Key People and Groups","Paul Revere, a Boston silversmith and Patriot courier; William Dawes; Dr. Samuel Prescott; Dr. Joseph Warren, who sent Revere and Dawes; Samuel Adams and John Hancock; General Gage and the British regulars; and the colonial militia."],
+  ["Major Developments","Revere had arranged a [[lanterns|lantern signal]] from Boston's North Church. He crossed the Charles River and reached Lexington around midnight, where he warned Adams and Hancock. He and Dawes continued toward Concord and were joined by Prescott. A British patrol stopped them: Prescott got through to Concord, Dawes escaped but did not reach it, and Revere was held and later released. [[steps|Follow the night step by step]]."],
+  ["Consequences and Significance","On April 19, fighting at Lexington and Concord opened the American Revolutionary War. Militia attacked the British column on its way back to Boston. Henry Wadsworth Longfellow's poem about the ride, written in 1860, made Revere famous but simplified the story. The popular shout \"The British are coming!\" is unlikely: the mission relied on discretion, and many colonists still considered themselves British."]],
+ tr:[["Genel Bakış","18 Nisan 1775 gecesi Paul Revere, İngiliz düzenli birliklerinin Boston'dan harekete geçtiğini haber vermek için yola çıktı. Yalnız değildi: William Dawes başka bir yoldan gitti; başka atlılar ve işaretler alarmı kırsala yaydı."],
+  ["Arka Plan ve Nedenler","Vergilendirme ve özyönetim tartışmaları İngiltere ile koloniler arasındaki gerilimi artırmıştı. 1773'teki Boston Çay Partisi'nden sonra Parlamento 1774'te sert yasalar çıkardı. Nisan 1775'te General Thomas Gage, Concord'daki askerî malzemelere el koymak için bir sefer hazırladı."],
+  ["Önemli Kişiler ve Gruplar","Bostonlu gümüş ustası ve Vatansever ulağı Paul Revere; William Dawes; Dr. Samuel Prescott; Revere ile Dawes'u görevlendiren Dr. Joseph Warren; Samuel Adams ve John Hancock; General Gage ve İngiliz düzenli birlikleri; koloni milisleri."],
+  ["Başlıca Gelişmeler","Revere, Boston'daki North Church'ten verilecek bir [[lanterns|fener işareti]] ayarlamıştı. Charles Nehri'ni geçip gece yarısı sularında Lexington'a vardı ve Adams ile Hancock'u uyardı. Dawes ile Concord'a doğru devam ederken Prescott onlara katıldı. Bir İngiliz devriyesi yollarını kesti: Prescott Concord'a ulaşmayı başardı, Dawes kaçtı ama oraya varamadı, Revere ise alıkonulup sonra serbest bırakıldı. [[steps|Geceyi adım adım izleyin]]."],
+  ["Sonuçlar ve Önemi","19 Nisan'da Lexington ve Concord'daki çatışmalarla Amerikan Bağımsızlık Savaşı başladı. Milisler, Boston'a dönen İngiliz kolunu yol boyunca vurdu. Henry Wadsworth Longfellow'un 1860'ta yazdığı şiir Revere'i ünlü yaptı ama hikâyeyi sadeleştirdi. Meşhur \"İngilizler geliyor!\" haykırışı pek olası değildir: görev gizlilik gerektiriyordu ve birçok kolonist kendini hâlâ İngiliz sayıyordu."]]},
+ panels:{
+  lanterns:{title:{en:"The lantern signal",tr:"Fener işareti"},slides:{
+   en:[["One lantern","The signal for British troops leaving by land."],["Two lanterns","The signal for troops crossing the water. Two were shown that night."]],
+   tr:[["Bir fener","İngiliz askerlerinin karadan çıktığını bildiren işaret."],["İki fener","Askerlerin sudan geçtiğini bildiren işaret. O gece iki fener gösterildi."]]}},
+  steps:{title:{en:"The night of the ride",tr:"Yolculuk gecesi"},slides:{
+   en:[["April 18, evening","Warren sends Dawes and Revere to raise the alarm."],["Late night","Revere is rowed across the Charles River and rides from Charlestown."],["Around midnight","Revere reaches Lexington."],["April 19, early hours","A British patrol stops the riders on the way to Concord."],["April 19, dawn","Shots are fired at Lexington."]],
+   tr:[["18 Nisan, akşam","Warren, alarm vermeleri için Dawes ve Revere'i gönderir."],["Gece","Revere kayıkla Charles Nehri'ni geçer ve Charlestown'dan atla yola çıkar."],["Gece yarısı suları","Revere Lexington'a ulaşır."],["19 Nisan, ilk saatler","Bir İngiliz devriyesi Concord yolunda atlıları durdurur."],["19 Nisan, şafak","Lexington'da silahlar patlar."]]}}},
+ sources:[["National Park Service: Minute Man","https://www.nps.gov/mima/"],["Paul Revere House","https://www.paulreverehouse.org/"]]},
+
+{id:"trail",open:true,year:1830,end:1850,row:285,art:ART_TRAIL,
+ title:{en:"The Trail of Tears",tr:"Gözyaşı Yolu"},
+ date:{en:"1830–1850 (Cherokee removal: 1838–1839)",tr:"1830–1850 (Cherokee tehciri: 1838–1839)"},
+ place:{en:"Southeastern United States to Indian Territory",tr:"ABD'nin güneydoğusundan Kızılderili Bölgesi'ne"},
+ sections:{
+ en:[["Overview","The Trail of Tears refers to the forced removal of Native American nations from their homelands to lands west of the Mississippi River. The name is especially associated with the Cherokee removal of 1838–1839."],
+  ["Background and Causes","Settlers and state governments sought Native land, and gold discovered on Cherokee land added to the pressure in Georgia. In 1830 Congress passed the Indian Removal Act, signed by President Andrew Jackson. It authorized the exchange of lands through treaties; in practice, removal was driven by pressure, coercion and military force."],
+  ["Key People and Groups","The Cherokee, Choctaw, Muscogee (Creek), Chickasaw and Seminole nations; Principal Chief John Ross; the Treaty Party, including Major Ridge; President Andrew Jackson; President Martin Van Buren; and General Winfield Scott."],
+  ["Major Developments","The Cherokee Nation fought in court. In Worcester v. Georgia (1832), the Supreme Court held that Georgia's laws had no force in Cherokee territory. In 1835 a minority group signed the Treaty of New Echota without authority from the Cherokee government. The Senate ratified it in 1836 despite widespread Cherokee opposition. [[steps|See the sequence of events]]. In 1838 soldiers and militia forced Cherokee people from their homes into camps. Groups then traveled west by [[map|land and water routes]]. Other nations faced their own removals, and many Seminole resisted in war."],
+  ["Human Consequences","Disease, exposure, hunger and exhaustion caused great suffering in the camps and on the journeys. The Cherokee death toll is not known precisely. Missionary doctor Elizur Butler estimated more than 4,000 deaths, nearly a fifth of the population; other estimates differ. People of other removed nations also died in large numbers."],
+  ["Historical Significance","Removal took homelands from tens of thousands of people and opened vast areas to settlers. The nations endured. The Cherokee rebuilt in the West, while the ancestors of today's Eastern Band of Cherokee Indians remained in the East. Congress established the Trail of Tears National Historic Trail in 1987."]],
+ tr:[["Genel Bakış","Gözyaşı Yolu, Yerli Amerikan uluslarının anayurtlarından Mississippi Nehri'nin batısındaki topraklara zorla göç ettirilmesini anlatır. Ad, özellikle 1838–1839'daki Cherokee tehciriyle anılır."],
+  ["Arka Plan ve Nedenler","Yerleşimciler ve eyalet yönetimleri yerli topraklarını istiyordu; Cherokee topraklarında altın bulunması Georgia'daki baskıyı artırdı. 1830'da Kongre, Başkan Andrew Jackson'ın imzaladığı Indian Removal Act'i (Kızılderili Tehcir Yasası) çıkardı. Yasa, antlaşmalar yoluyla toprak takasına yetki veriyordu; uygulamada ise göç baskı, zorlama ve askerî güçle yürütüldü."],
+  ["Önemli Kişiler ve Gruplar","Cherokee, Choctaw, Muscogee (Creek), Chickasaw ve Seminole ulusları; Baş Şef John Ross; Major Ridge'in de içinde olduğu Antlaşma Partisi; Başkan Andrew Jackson; Başkan Martin Van Buren; General Winfield Scott."],
+  ["Başlıca Gelişmeler","Cherokee Ulusu hukuk yoluyla mücadele etti. Worcester v. Georgia (1832) davasında Yüksek Mahkeme, Georgia yasalarının Cherokee topraklarında geçersiz olduğuna hükmetti. 1835'te azınlıktaki bir grup, Cherokee yönetiminin yetkisi olmadan New Echota Antlaşması'nı imzaladı. Senato, yaygın Cherokee muhalefetine rağmen antlaşmayı 1836'da onayladı. [[steps|Olayların sırasını görün]]. 1838'de askerler ve milisler Cherokee'leri evlerinden alıp kamplara kapattı. Kafileler sonra [[map|kara ve su yollarıyla]] batıya gitti. Diğer uluslar da kendi tehcirlerini yaşadı; birçok Seminole savaşarak direndi."],
+  ["İnsani Sonuçlar","Hastalık, hava koşulları, açlık ve bitkinlik kamplarda ve yolda büyük acılara yol açtı. Cherokee ölü sayısı kesin olarak bilinmiyor. Misyoner doktor Elizur Butler, nüfusun yaklaşık beşte biri olan 4.000'den fazla ölüm tahmin etti; başka tahminler farklıdır. Göçe zorlanan diğer ulusların da birçok insanı öldü."],
+  ["Tarihsel Önemi","Tehcir on binlerce insanı anayurdundan etti ve geniş toprakları yerleşimcilere açtı. Uluslar varlığını sürdürdü. Cherokee'ler batıda yeniden örgütlendi; bugünkü Eastern Band of Cherokee Indians'ın ataları ise doğuda kaldı. Kongre 1987'de Trail of Tears Ulusal Tarihî Yolu'nu oluşturdu."]]},
+ panels:{
+  map:{title:{en:"Two routes west",tr:"Batıya giden iki rota"},html:MAP},
+  steps:{title:{en:"Sequence of events",tr:"Olayların sırası"},slides:{
+   en:[["1830","The Indian Removal Act becomes law."],["1832","Worcester v. Georgia is decided."],["1835","The Treaty of New Echota is signed without authority from the Cherokee government."],["1836","The Senate ratifies the treaty."],["1838","Forced removal of the Cherokee begins."],["1839","The last detachments arrive in Indian Territory."]],
+   tr:[["1830","Indian Removal Act yasalaşır."],["1832","Worcester v. Georgia kararı çıkar."],["1835","New Echota Antlaşması, Cherokee yönetiminin yetkisi olmadan imzalanır."],["1836","Senato antlaşmayı onaylar."],["1838","Cherokee'lerin zorla çıkarılması başlar."],["1839","Son kafileler Kızılderili Bölgesi'ne ulaşır."]]}}},
+ sources:[["National Park Service: Trail of Tears","https://www.nps.gov/articles/trailoftears.htm"],["Britannica: Trail of Tears","https://www.britannica.com/event/Trail-of-Tears"]]},
+
+/* --- Kilitli (yakında) olaylar --- */
+...[[1492,112,"Columbus Reaches the Americas","Kolomb Amerika'ya Ulaşır"],[1607,285,"Founding of Jamestown","Jamestown'ın Kuruluşu"],[1776,285,"Declaration of Independence","Bağımsızlık Bildirgesi"],[1787,25,"The U.S. Constitution","ABD Anayasası"],[1803,285,"Louisiana Purchase","Louisiana'nın Satın Alınması"],[1861,112,"The Civil War Begins","İç Savaş Başlıyor"],[1917,112,"U.S. Enters World War I","ABD I. Dünya Savaşı'na Girer"],[1929,285,"Wall Street Crash","Wall Street Çöküşü"],[1941,52,"Attack on Pearl Harbor","Pearl Harbor Saldırısı"],[1969,285,"Apollo 11 Moon Landing","Apollo 11 Ay'a İniş"]]
+ .map(([year,row,en,tr])=>({id:"e"+year,open:false,year,row,title:{en,tr},date:{en:String(year),tr:String(year)}}))
+];
+
+/* =========================================================
+   5) SİTENİN ÇALIŞMA KODU (normalde değiştirmene gerek yok)
+   ========================================================= */
+const START=1450, END=2000, LIMIT=1891, PX=11, PAD=140;
+const X=y=>PAD+(y-START)*PX, WIDTH=X(END)+PAD;
+const $=s=>document.querySelector(s);
+const load=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const save=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let lang=UI[load("lang")]?load("lang"):"en";
+let pos=null;   // çizelgede kalınan yer
+
+function render(){
+ const t=UI[lang]; closePanel(); $("#tip").style.display="none";
+ document.documentElement.lang=lang;
+ $("#n-home").textContent=t.home; $("#n-about").textContent=t.about; $("#n-archive").textContent=t.archive; $("#n-archive").title=t.soonTip;
+ $("#foot").textContent=t.foot; $("#close").setAttribute("aria-label",t.close);
+ document.querySelectorAll(".lang").forEach(box=>{
+  box.innerHTML=Object.keys(UI).map(k=>`<button data-lang="${k}" class="${k===lang?"on":""}">${UI[k].name}</button>`).join("");
+ });
+ const route=location.hash.slice(1);
+ const ev=EVENTS.find(e=>e.open&&e.id===route);
+ $("#n-home").className=route===""?"on":""; $("#n-about").className=route==="about"?"on":"";
+ const app=$("#app");
+ app.style.animation="none"; app.offsetHeight; app.style.animation="";
+ document.title=(ev?ev.title[lang]+" · ":"")+"The American Chronicle";
+ if(ev) eventPage(ev,t);
+ else if(route==="about") app.innerHTML=`<div class="info"><h1>${t.about}</h1><p>${t.aboutText}</p></div>`;
+ else home(t);
+}
+
+function eventPage(ev,t){
+ const link=s=>s.replace(/\[\[(\w+)\|(.+?)\]\]/g,'<button class="ac" data-panel="$1">$2</button>');
+ const note=lang==="tr"?"Bu site için hazırlanmış modern, temsilî bir çizimdir; döneme ait bir belge değildir.":"A modern symbolic illustration made for this site; not a period document.";
+ $("#app").innerHTML=`<article class="page"><button class="back">${t.back}</button><h1>${ev.title[lang]}</h1>
+ <p class="meta">${ev.date[lang]} · ${ev.place[lang]}</p><figure class="art">${ev.art}<figcaption>${note}</figcaption></figure>
+ ${ev.sections[lang].map(([h,p])=>`<h2>${h}</h2><p>${link(p)}</p>`).join("")}
+ <h2>${t.sources}</h2><div class="sources">${ev.sources.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n} ↗</a>`).join("")}</div>
+ <p style="margin-top:30px"><button class="back">${t.back}</button></p></article>`;
+ document.querySelectorAll(".back").forEach(b=>b.onclick=()=>location.hash="");
+ document.querySelectorAll(".ac").forEach(b=>b.onclick=()=>openPanel(ev.panels[b.dataset.panel],b));
+ scrollTo(0,0);
+}
+
+function openPanel(p,btn){
+ const t=UI[lang]; closePanel();
+ $("#ptitle").textContent=p.title[lang];
+ const body=$("#pbody");
+ body.style.animation="none"; body.offsetHeight; body.style.animation="";
+ if(p.html) body.innerHTML=p.html();
+ else{
+  let i=0; const list=p.slides[lang];
+  body.innerHTML=`<div id="sbox"></div><div class="sbtns"><button id="sp">${t.prev}</button><span id="sc"></span><button id="sn">${t.next}</button></div>`;
+  const show=d=>{i=(i+d+list.length)%list.length;$("#sbox").innerHTML=`<div class="slide"><strong>${list[i][0]}</strong><p>${list[i][1]}</p></div>`;$("#sc").textContent=`${i+1} / ${list.length}`};
+  $("#sp").onclick=()=>show(-1); $("#sn").onclick=()=>show(1); show(0);
+ }
+ btn.classList.add("on"); document.body.classList.add("open");
+ setTimeout(()=>scrollBy({top:btn.getBoundingClientRect().top-innerHeight*.3,behavior:"smooth"}),650);
+}
+function closePanel(){document.body.classList.remove("open");document.querySelectorAll(".ac").forEach(b=>b.classList.remove("on"))}
+
+function home(t){
+ let h=`<div class="axis"></div>`;
+ for(let y=START;y<=END;y+=10){const big=y%50===0;h+=`<div class="tick ${big?"":"minor"}" style="left:${X(y)}px"><span style="${big?"":"font-size:12px;top:14px"}">${y}</span></div>`}
+ ERA_YEARS.forEach((y,i)=>h+=`<div class="era" style="left:${X(y)}px">${t.eras[i]}</div>`);
+ EVENTS.forEach(e=>{
+  const x=X(e.year), locked=!e.open, up=e.row<215;
+  if(e.end) h+=`<div class="span" style="left:${x}px;width:${X(e.end)-x}px"></div>`;
+  h+=`<div class="stem" style="left:${x}px;top:${up?e.row+55:215}px;height:${up?160-e.row:e.row-215}px"></div><div class="dot ${locked?"locked":""}" style="left:${x}px"></div>
+  <button class="ev ${locked?"locked":""}" data-id="${e.id}" style="left:${x}px;top:${e.row}px" aria-disabled="${locked}" ${locked?`data-tip="${t.locked}"`:`data-tip="${t.open}"`}>
+  <b>${locked?"🔒 ":""}${e.title[lang]}</b><small>${e.date[lang]}${locked?" · "+t.soon:""}</small></button>`;
+ });
+ const locks=[1900,1920,1940,1960,1980,2000].map(y=>`<i style="left:${X(y)-X(LIMIT)}px">🔒</i>`).join("");
+ h+=`<div class="veil" data-tip="${t.locked}" style="left:${X(LIMIT)}px"><div>🔒 1891–2000<br>${t.dev}</div>${locks}</div>`;
+ const pct=(LIMIT-START)/(END-START)*100;
+ $("#app").innerHTML=`<section class="hero"><h1>THE AMERICAN CHRONICLE</h1><div class="stars">★★★★★</div><p>${t.sub}</p></section>
+ <div id="tl" tabindex="0" role="region" aria-label="${t.home} 1450–2000"><div id="track" style="width:${WIDTH}px">${h}</div></div>
+ <div class="controls"><button id="go-l" aria-label="${t.left}">‹</button>
+ <div id="mini"><div class="open" style="width:${pct}%"></div><div class="shut" style="width:${100-pct}%" data-tip="${t.locked}">🔒 1891–2000</div><div id="window"></div></div>
+ <button id="go-r" aria-label="${t.right}">›</button></div><p class="hint">${t.hint}</p><br>`;
+ drag();
+}
+
+function drag(){
+ const tl=$("#tl"), track=$("#track");
+ // Kilit sınırı: 1890 en fazla ekranın %70'ine gelir; sonrası görünür ama gidilemez.
+ const max=()=>Math.max(0,X(LIMIT)-tl.clientWidth*.7);
+ function set(v){
+  pos=Math.min(max(),Math.max(0,v));
+  track.style.transform=`translateX(${-pos}px)`;
+  const w=$("#window");w.style.left=pos/WIDTH*100+"%";w.style.width=Math.min(100,tl.clientWidth/WIDTH*100)+"%";
+ }
+ set(pos===null?X(1775)-tl.clientWidth*.35:pos);
+ let sx=0,sp=0,down=false,moved=false,vel=0,lx=0,raf;
+ tl.onpointerdown=e=>{if(e.button)return;cancelAnimationFrame(raf);down=true;moved=false;sx=lx=e.clientX;sp=pos;vel=0};
+ tl.onpointermove=e=>{if(!down)return;const d=e.clientX-sx;
+  if(!moved&&Math.abs(d)>5){moved=true;tl.classList.add("drag");tl.setPointerCapture(e.pointerId)}
+  if(moved){vel=lx-e.clientX;lx=e.clientX;set(sp-d)}};
+ tl.onpointerup=tl.onpointercancel=()=>{if(!down)return;down=false;tl.classList.remove("drag");
+  const glide=()=>{vel*=.92;if(Math.abs(vel)>.5&&tl.isConnected){set(pos+vel);raf=requestAnimationFrame(glide)}};if(moved)glide()};
+ tl.addEventListener("wheel",e=>{const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:(e.shiftKey?e.deltaY:0);if(d){e.preventDefault();set(pos+d)}},{passive:false});
+ tl.onkeydown=e=>{if(e.key==="ArrowLeft")set(pos-100);if(e.key==="ArrowRight")set(pos+100)};
+ $("#go-l").onclick=()=>set(pos-500); $("#go-r").onclick=()=>set(pos+500);
+ $("#mini").onclick=e=>{if(e.target.classList.contains("shut"))return;const r=e.currentTarget.getBoundingClientRect();set((e.clientX-r.left)/r.width*WIDTH-tl.clientWidth/2)};
+ track.querySelectorAll(".ev:not(.locked)").forEach(b=>{
+  b.onclick=e=>{if(moved&&e.detail)return;location.hash=b.dataset.id};
+  b.onfocus=()=>{if(!b.matches(":focus-visible"))return;tl.scrollLeft=0;set(parseFloat(b.style.left)-tl.clientWidth*.35)};
+ });
+ tl.onscroll=()=>tl.scrollLeft=0;
+ window.onresize=()=>{if(tl.isConnected)set(pos)};
+}
+
+/* ipucu kutuları */
+function tipAt(el,x,y){const t=$("#tip");t.textContent=el.dataset.tip;t.style.display="block";
+ t.style.left=Math.min(x+14,innerWidth-280)+"px";t.style.top=y+16+"px"}
+document.addEventListener("pointermove",e=>{const el=e.target.closest("[data-tip]");el?tipAt(el,e.clientX,e.clientY):$("#tip").style.display="none"});
+document.addEventListener("focusin",e=>{if(e.target.dataset.tip){const r=e.target.getBoundingClientRect();tipAt(e.target,r.left,r.bottom)}});
+document.addEventListener("focusout",()=>$("#tip").style.display="none");
+document.addEventListener("click",e=>{const l=e.target.dataset.lang;if(l){lang=l;save("lang",l);render()}});
+$("#n-home").onclick=()=>location.hash="";
+$("#n-about").onclick=()=>location.hash="about";
+$("#close").onclick=closePanel;
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePanel()});
+window.addEventListener("hashchange",render);
+render();
+</script>
+</body>
+</html>
