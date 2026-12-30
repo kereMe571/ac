@@ -1,0 +1,36 @@
+/* ===== ANA SAYFA ===== */
+.hero{text-align:center;padding:36px 100px 18px}
+.stars{color:var(--silver);letter-spacing:12px;font-size:11px;margin:8px}
+.hero p{color:var(--muted)}
+
+/* ===== ZAMAN ÇİZELGESİ ===== */
+#tl{margin:0 90px;height:430px;overflow:hidden;position:relative;border-block:1px solid var(--line);cursor:grab;user-select:none;touch-action:pan-y;background:#0e0e12cc}
+#tl.drag{cursor:grabbing}
+#track{position:absolute;top:0;bottom:0;left:0;will-change:transform;background-image:repeating-linear-gradient(90deg,#ffffff0a 0 1px,transparent 1px 120px)}
+.axis{position:absolute;top:215px;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--red),var(--silver),var(--navy))}
+.tick{position:absolute;top:211px;width:1px;height:10px;background:var(--silver)}
+.tick span{position:absolute;top:16px;transform:translateX(-50%);font:600 17px var(--serif);color:var(--silver);background:#0e0e12;padding:0 4px}
+.tick.minor{top:213px;height:6px;opacity:.5}
+.era{position:absolute;top:394px;height:26px;border-left:1px solid var(--line);padding-left:12px;font-size:12px;color:var(--muted);white-space:nowrap}
+.ev{position:absolute;width:190px;transform:translateX(-12px);text-align:left;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--red);background:var(--panel);transition:transform .3s,box-shadow .3s,border-color .3s;z-index:3}
+.ev b{display:block;font:600 18px/1.2 var(--serif)}
+.ev small{color:var(--muted);font-size:11px}
+.ev:not(.locked):hover{transform:translate(-12px,-5px);box-shadow:0 10px 30px #a3343c55;border-color:var(--red)}
+.ev.locked{cursor:not-allowed;border-left-color:#55565e;filter:grayscale(1);opacity:.6}
+.stem{position:absolute;width:1px;background:#8a8e9955}
+.dot{position:absolute;top:210px;width:12px;height:12px;border-radius:50%;margin-left:-6px;background:var(--red);box-shadow:0 0 0 4px #a3343c33,0 0 16px var(--red)}
+.dot.locked{background:#55565e;box-shadow:none}
+.span{position:absolute;top:213px;height:6px;background:#a3343c99}
+.veil{position:absolute;top:0;bottom:0;right:0;background:#000000a6;backdrop-filter:grayscale(1);border-left:1px dashed var(--silver);z-index:4;cursor:not-allowed}
+.veil div{position:absolute;top:55px;left:22px;font-size:11px;letter-spacing:.2em;color:var(--silver);white-space:nowrap}
+.veil i{position:absolute;top:262px;font-style:normal;transform:translateX(-50%);opacity:.7}
+.controls{display:flex;gap:14px;align-items:center;margin:14px 90px}
+.controls>button{border:1px solid var(--line);width:36px;height:36px;flex:none}
+#mini{flex:1;height:24px;position:relative;background:#17171c;border:1px solid var(--line)}
+#mini .open{position:absolute;inset:0 auto 0 0;background:#1d2a4d77}
+#mini .shut{position:absolute;inset:0 0 0 auto;background:repeating-linear-gradient(45deg,#222 0 5px,#161616 5px 10px);font-size:10px;text-align:center;color:var(--muted);line-height:22px;cursor:not-allowed;overflow:hidden;white-space:nowrap}
+#window{position:absolute;top:-3px;bottom:-3px;border:1px solid var(--silver);pointer-events:none}
+.hint{text-align:center;color:var(--muted);font-size:12px}
+
+/* ===== İPUCU KUTUSU ===== */
+#tip{position:fixed;z-index:20;max-width:260px;padding:9px 12px;background:#000;border:1px solid var(--silver);font-size:12px;pointer-events:none;display:none}

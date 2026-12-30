@@ -1,0 +1,7 @@
+/* TELEFON UYARISI: küçük ekranda siteyi gizler, yerine uyarı gösterir.
+   Mobil sürüm yapılınca: bu dosyayı, index.html içindeki <link> satırını ve #warn kutusunu sil. */
+#warn{display:none}
+@media (max-width:899px), (hover:none) and (pointer:coarse){
+ body>*{display:none!important}
+ body>#warn{display:block!important;text-align:center;padding:35vh 30px}
+}

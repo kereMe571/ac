@@ -1,0 +1,15 @@
+/* Renkler, yazı tipleri ve ortak kurallar. Site renklerini değiştirmek için :root satırına bak. */
+:root{--bg:#0b0b0d;--panel:#141418;--line:#2b2c33;--text:#e9e6de;--muted:#9b9aa2;--red:#a3343c;--navy:#1d2a4d;--silver:#b9bec8;
+--serif:"Cormorant Garamond",Georgia,serif;--sans:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse at 50% 0,#1a1d2b 0,var(--bg) 60%) fixed var(--bg);color:var(--text);font:15px/1.6 var(--sans);min-height:100vh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.35;background-image:radial-gradient(#ffffff0d 1px,transparent 1px);background-size:4px 4px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--silver);outline-offset:3px}
+
+main{position:relative;animation:fade .6s ease}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+h1{font:600 clamp(36px,4.6vw,62px)/1.1 var(--serif);letter-spacing:.06em}
+svg{display:block;width:100%;height:auto}
+.art img{display:block;width:100%;height:auto}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}

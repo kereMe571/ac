@@ -1,0 +1,12 @@
+/* ===== OLAY SAYFASI ===== */
+.page{max-width:780px;margin:0 auto;padding:34px 24px 100px;transition:margin .6s}
+.back{color:var(--silver);font-size:13px;margin-bottom:26px}
+.meta{color:var(--muted);margin:8px 0 22px}
+.art{border:1px solid var(--line);background:var(--panel)}
+figcaption{font-size:12px;color:var(--muted);padding:8px 12px}
+.page h2{font:600 28px var(--serif);margin:38px 0 10px;padding-top:20px;border-top:1px solid var(--line)}
+.page p{font-size:16.5px;line-height:1.85;color:#d5d2ca;margin-bottom:14px}
+.ac{color:#e79a9f;border-bottom:1px dotted #e79a9f;font-size:inherit}
+.ac.on,.ac:hover{background:#a3343c33}
+.sources a{color:var(--silver);display:block;font-size:13px}
+
